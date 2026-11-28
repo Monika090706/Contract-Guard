@@ -1,0 +1,24 @@
+MASTER SERVICES AGREEMENT
+
+This Master Services Agreement ("Agreement") is entered into effective as of October 15, 2026, by and between Apex Global Solutions Inc. ("Provider"), located at 100 Enterprise Way, Wilmington, DE, and Acme Innovations LLC ("Customer"), located at 500 Market St, San Francisco, CA. Contact: legal-contact@acme-innovations.com, Phone: (415) 555-0199, Tax ID / SSN: 123-45-6789.
+
+SECTION 1. TERM AND SERVICES
+The initial term of this Agreement shall commence on the Effective Date and shall continue for a period of twelve (12) months. Thereafter, this Agreement shall automatically renew for successive one (1) year terms unless either party provides written notice of non-renewal at least thirty (30) days prior to the expiration of the then-current term.
+
+SECTION 2. INDEMNIFICATION
+Customer shall defend, indemnify, and hold harmless Provider, its officers, directors, employees, and agents from and against any and all claims, damages, liabilities, losses, costs, and expenses (including reasonable attorneys' fees) arising out of or resulting from Customer's use of the Services or any breach by Customer of this Agreement. Provider shall have no obligation to indemnify Customer under any circumstances.
+
+SECTION 3. LIMITATION OF LIABILITY
+In no event shall Provider's total aggregate cumulative liability under this Agreement exceed the total amounts actually paid by Customer in the preceding twelve (12) months. Neither party shall be liable for any indirect, incidental, special, punitive, or consequential damages.
+
+SECTION 4. GOVERNING LAW AND JURISDICTION
+This Agreement and any dispute or controversy arising out of or related to this Agreement shall be governed by, and construed in accordance with, the laws of the State of Delaware, without giving effect to any principles of conflicts of law. The federal and state courts located in New Castle County, Delaware shall have exclusive jurisdiction.
+
+SECTION 5. CONFIDENTIALITY
+Recipient agrees to hold Disclosing Party's Confidential Information in strict confidence and not to disclose such Confidential Information to any third party for a period of three (3) years following disclosure, exercising the same degree of care it uses to protect its own confidential materials of like nature.
+
+SECTION 6. TERMINATION
+Either party may terminate this Agreement immediately upon written notice if the other party materially breaches any provision of this Agreement and fails to cure such material breach within thirty (30) calendar days of receiving written notice specifying the breach.
+
+SECTION 7. INTELLECTUAL PROPERTY
+Customer retains all right, title, and interest in and to Customer Data. Provider retains all intellectual property rights in and to the platform, documentation, and underlying software architectures.

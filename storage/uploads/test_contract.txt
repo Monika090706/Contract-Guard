@@ -1,0 +1,15 @@
+MASTER SERVICES AGREEMENT
+Between Acme Corp and Beta LLC, dated October 15, 2026.
+Contact: legal@acme.com, Phone: (555) 123-4567, SSN: 000-11-2222.
+
+SECTION 1. TERM
+The term shall be twelve (12) months from the Effective Date.
+
+SECTION 2. INDEMNITY
+Client shall fully indemnify and hold harmless Vendor from all third-party claims.
+
+SECTION 3. LIMITATION OF LIABILITY
+Neither party's aggregate cumulative liability shall exceed total fees paid in the past 12 months.
+
+SECTION 4. GOVERNING LAW
+This agreement is governed by the laws of the State of Delaware.

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContractGuard AI — Autonomous Multi-Agent Legal Review Platform</title>
+    <!-- Google Fonts: Outfit, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dark-theme">
+
+    <!-- Ambient background glows -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="app-header glass-card">
+            <div class="header-left">
+                <div class="brand-logo">
+                    <div class="logo-icon-box">
+                        <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 12 2 2 4-4" stroke="#38bdf8" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1 class="brand-title">ContractGuard <span class="ai-badge">AI</span></h1>
+                        <span class="brand-sub">Autonomous Multi-Agent Legal Review</span>
+                    </div>
+                </div>
+
+                <div class="status-pill glass-pill" id="system-status-pill">
+                    <span class="pulse-dot"></span>
+                    <span class="status-text">System Live • 9 Agents Armed</span>
+                </div>
+            </div>
+
+            <div class="header-right" id="user-nav-container">
+                <div class="user-badge glass-pill" id="user-badge" style="display: none;">
+                    <span class="user-icon">⚖️</span>
+                    <span class="user-email" id="header-user-email">counsel@contractguard.ai</span>
+                    <span class="role-tag" id="header-user-role">Legal Counsel</span>
+                    <button class="btn-text btn-logout" id="btn-logout" title="Sign Out">Sign Out</button>
+                </div>
+                <button class="btn-primary-sm" id="btn-open-auth">Sign In / Register</button>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="main-layout">
+            <!-- Left Sidebar: Vault & Upload -->
+            <aside class="sidebar-panel glass-card">
+                <div class="sidebar-section">
+                    <h2 class="sidebar-heading">Document Intake</h2>
+                    
+                    <!-- Drag and Drop Zone -->
+                    <div class="drop-zone" id="drop-zone">
+                        <input type="file" id="file-input" accept=".pdf,.docx,.txt" class="file-hidden-input">
+                        <div class="drop-content">
+                            <div class="upload-icon-circle">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <p class="drop-title">Drag & drop contract</p>
+                            <span class="drop-formats">PDF, DOCX, or TXT (Max 25MB)</span>
+                            <button type="button" class="btn-secondary-sm" id="btn-browse-file">Browse File</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Preloaded Test Samples -->
+                    <div class="sample-actions">
+                        <span class="section-micro-label">Quick Test Preloaded Contracts:</span>
+                        <div class="sample-btn-group">
+                            <button type="button" class="btn-sample" id="btn-sample-msa" title="Preload SaaS Master Subscription Agreement">
+                                <span>📄 SaaS MSA</span>
+                                <small>Delaware Law</small>
+                            </button>
+                            <button type="button" class="btn-sample sample-warn" id="btn-sample-vendor" title="Preload High-Risk Vendor Agreement">
+                                <span>⚠️ High-Risk Vendor</span>
+                                <small>Foreign Venue</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contract Vault List -->
+                <div class="sidebar-section vault-section">
+                    <div class="vault-header">
+                        <h2 class="sidebar-heading">Contract Vault</h2>
+                        <span class="vault-count-badge" id="vault-count">0</span>
+                    </div>
+                    <div class="vault-list" id="vault-list">
+                        <div class="empty-vault-state">Loading contracts...</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Workspace -->
+            <main class="workspace-panel">
+                <!-- Contract Overview Header -->
+                <section class="contract-banner glass-card" id="contract-banner">
+                    <div class="banner-info">
+                        <div class="banner-title-row">
+                            <h2 class="contract-active-title" id="active-contract-title">Select or upload a contract to begin review</h2>
+                            <span class="status-badge status-uploaded" id="active-contract-status">Awaiting Selection</span>
+                        </div>
+                        <div class="banner-meta-row" id="active-contract-meta">
+                            <span>Upload Date: <strong id="meta-upload-date">—</strong></span>
+                            <span>Document ID: <strong id="meta-contract-id">—</strong></span>
+                            <span>SHA-256: <code class="hash-code" id="meta-contract-hash">—</code></span>
+                        </div>
+                    </div>
+                    <div class="banner-actions">
+                        <button class="btn-analyze glow-pulse" id="btn-run-analysis" disabled>
+                            <svg class="run-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            <span>Run 9-Agent Pipeline</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Live Multi-Agent Pipeline Stepper (Clickable for isolated telemetry) -->
+                <section class="stepper-section glass-card">
+                    <div class="stepper-header">
+                        <div>
+                            <h3 class="stepper-heading">Autonomous Agent Pipeline & Telemetry</h3>
+                            <p class="stepper-sub">Click any agent step below to view isolated telemetry, raw inputs, and decision data.</p>
+                        </div>
+                        <div class="pipeline-progress-box">
+                            <span class="progress-label" id="pipeline-progress-text">Ready</span>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="pipeline-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 9 Agents Grid -->
+                    <div class="stepper-grid" id="stepper-grid">
+                        <!-- Agent 1 -->
+                        <div class="step-card" data-agent-index="0" id="step-0" title="Click to view Document Intake telemetry">
+                            <div class="step-num">1</div>
+                            <div class="step-icon">📥</div>
+                            <div class="step-details">
+                                <div class="step-name">Document Intake</div>
+                                <div class="step-role">Format & SHA-256</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 2 -->
+                        <div class="step-card" data-agent-index="1" id="step-1" title="Click to view Contract Parsing telemetry">
+                            <div class="step-num">2</div>
+                            <div class="step-icon">🔍</div>
+                            <div class="step-details">
+                                <div class="step-name">Contract Parsing</div>
+                                <div class="step-role">PDF / DOCX & OCR</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 3 -->
+                        <div class="step-card" data-agent-index="2" id="step-2" title="Click to view Security Audit telemetry">
+                            <div class="step-num">3</div>
+                            <div class="step-icon">🛡️</div>
+                            <div class="step-details">
+                                <div class="step-name">Security Audit</div>
+                                <div class="step-role">PII Masking & Encryption</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 4 -->
+                        <div class="step-card" data-agent-index="3" id="step-3" title="Click to view Clause Extraction telemetry">
+                            <div class="step-num">4</div>
+                            <div class="step-icon">✂️</div>
+                            <div class="step-details">
+                                <div class="step-name">Clause Extraction</div>
+                                <div class="step-role">Boundary & Type Tagging</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 5 -->
+                        <div class="step-card" data-agent-index="4" id="step-4" title="Click to view Compliance Audit telemetry">
+                            <div class="step-num">5</div>
+                            <div class="step-icon">📋</div>
+                            <div class="step-details">
+                                <div class="step-name">Compliance Audit</div>
+                                <div class="step-role">Governance Rules</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 6 -->
+                        <div class="step-card" data-agent-index="5" id="step-5" title="Click to view Historical Comparison telemetry">
+                            <div class="step-num">6</div>
+                            <div class="step-icon">🏛️</div>
+                            <div class="step-details">
+                                <div class="step-name">Precedent Matching</div>
+                                <div class="step-role">ChromaDB Vector Store</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 7 -->
+                        <div class="step-card" data-agent-index="6" id="step-6" title="Click to view Risk Assessment telemetry">
+                            <div class="step-num">7</div>
+                            <div class="step-icon">⚖️</div>
+                            <div class="step-details">
+                                <div class="step-name">Risk Assessment</div>
+                                <div class="step-role">Actuarial Scoring (0-1.0)</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 8 -->
+                        <div class="step-card" data-agent-index="7" id="step-7" title="Click to view Negotiation Redline telemetry">
+                            <div class="step-num">8</div>
+                            <div class="step-icon">✍️</div>
+                            <div class="step-details">
+                                <div class="step-name">Negotiation Redline</div>
+                                <div class="step-role">Counter-Offer Drafting</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+
+                        <!-- Agent 9 -->
+                        <div class="step-card" data-agent-index="8" id="step-8" title="Click to view Executive Summary telemetry">
+                            <div class="step-num">9</div>
+                            <div class="step-icon">📊</div>
+                            <div class="step-details">
+                                <div class="step-name">Executive Summary</div>
+                                <div class="step-role">C-Suite Briefing</div>
+                            </div>
+                            <span class="step-status-pill status-idle">Idle</span>
+                            <span class="step-time">—</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KPI Scorecards -->
+                <section class="kpi-row">
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Overall Risk Score</span>
+                            <span class="kpi-icon">🎯</span>
+                        </div>
+                        <div class="kpi-body">
+                            <div class="risk-meter-wrapper">
+                                <span class="kpi-value" id="kpi-risk-score">0</span>
+                                <span class="kpi-scale">/ 100</span>
+                            </div>
+                            <div class="meter-bar-track">
+                                <div class="meter-bar-fill" id="kpi-meter-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Severity Tier</span>
+                            <span class="kpi-icon">🛡️</span>
+                        </div>
+                        <div class="kpi-body">
+                            <div class="severity-badge-lg sev-low" id="kpi-severity-badge">LOW</div>
+                            <p class="kpi-caption" id="kpi-severity-caption">Minimal enterprise legal exposure</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Flagged Violations</span>
+                            <span class="kpi-icon">⚠️</span>
+                        </div>
+                        <div class="kpi-body">
+                            <span class="kpi-value value-warn" id="kpi-violations-count">0</span>
+                            <p class="kpi-caption">Clauses violating standard corporate governance</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Precedent Alignment</span>
+                            <span class="kpi-icon">📚</span>
+                        </div>
+                        <div class="kpi-body">
+                            <span class="kpi-value value-accent" id="kpi-precedent-match">-- %</span>
+                            <p class="kpi-caption">ChromaDB semantic institutional similarity</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Intelligence Workspace Tabs -->
+                <section class="workspace-tabs-section glass-card">
+                    <!-- Tab Controls -->
+                    <div class="tab-nav-bar">
+                        <button class="tab-btn active" data-tab="tab-executive">
+                            <span>📊 Executive Briefing</span>
+                        </button>
+                        <button class="tab-btn" data-tab="tab-redlines">
+                            <span>✍️ Side-by-Side Redlines</span>
+                            <span class="tab-count-badge" id="redline-tab-count">0</span>
+                        </button>
+                        <button class="tab-btn" data-tab="tab-clauses">
+                            <span>📑 Clause Breakdown</span>
+                        </button>
+                        <button class="tab-btn" data-tab="tab-security">
+                            <span>🔒 Security & Audit Trail</span>
+                        </button>
+                        <button class="tab-btn" data-tab="tab-approval">
+                            <span>⚖️ Legal Counsel Decision</span>
+                        </button>
+                    </div>
+
+                    <!-- Tab 1: Executive Summary -->
+                    <div class="tab-content active" id="tab-executive">
+                        <div class="export-action-bar">
+                            <div class="export-desc">
+                                <h4>Executive Legal Briefing</h4>
+                                <p>Comprehensive risk briefing compiled across all specialized agents.</p>
+                            </div>
+                            <div class="export-buttons">
+                                <button class="btn-export btn-pdf" id="btn-export-pdf" disabled>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                    <span>Download PDF Report</span>
+                                </button>
+                                <button class="btn-export btn-txt" id="btn-export-txt" disabled>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                        <line x1="16" y1="13" x2="8" y2="13"/>
+                                        <line x1="16" y1="17" x2="8" y2="17"/>
+                                    </svg>
+                                    <span>Download Plain Text (.txt)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="briefing-container" id="briefing-container">
+                            <div class="empty-tab-state">
+                                <p>No analysis run yet. Select a contract and click <strong>"Run 9-Agent Pipeline"</strong> above to generate the briefing.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Side-by-Side Redlines -->
+                    <div class="tab-content" id="tab-redlines">
+                        <div class="redlines-header">
+                            <h4>Counter-Offer Redline Recommendations</h4>
+                            <p>Side-by-side comparison of non-compliant clauses against proposed corporate redlines.</p>
+                        </div>
+                        <div class="redlines-list" id="redlines-list">
+                            <div class="empty-tab-state">No redlines generated yet.</div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Clause Breakdown -->
+                    <div class="tab-content" id="tab-clauses">
+                        <div class="clauses-header">
+                            <h4>Extracted Clauses & Compliance Status</h4>
+                            <p>Inventory of structural clauses extracted, classified, and audited.</p>
+                        </div>
+                        <div class="clauses-list" id="clauses-list">
+                            <div class="empty-tab-state">No clauses extracted yet.</div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Security & Audit Trail -->
+                    <div class="tab-content" id="tab-security">
+                        <div class="security-cards-grid">
+                            <div class="security-stat-card">
+                                <span class="sec-label">Emails Redacted</span>
+                                <span class="sec-number" id="sec-emails-count">0</span>
+                            </div>
+                            <div class="security-stat-card">
+                                <span class="sec-label">Phone Numbers Masked</span>
+                                <span class="sec-number" id="sec-phones-count">0</span>
+                            </div>
+                            <div class="security-stat-card">
+                                <span class="sec-label">SSNs / Tax IDs Scrubbed</span>
+                                <span class="sec-number" id="sec-ssns-count">0</span>
+                            </div>
+                            <div class="security-stat-card">
+                                <span class="sec-label">Credit Cards Protected</span>
+                                <span class="sec-number" id="sec-cards-count">0</span>
+                            </div>
+                        </div>
+
+                        <div class="audit-trail-container">
+                            <h4>Chronological Immutable Audit Log</h4>
+                            <div class="audit-timeline" id="audit-timeline">
+                                <div class="empty-tab-state">No audit records recorded yet.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 5: Legal Counsel Decision -->
+                    <div class="tab-content" id="tab-approval">
+                        <div class="decision-form-wrapper">
+                            <h4>Legal Counsel Sign-Off Workflow</h4>
+                            <p>Review the automated analysis and record an authoritative decision on this agreement.</p>
+                            
+                            <form id="approval-form" class="approval-form">
+                                <div class="decision-radio-group">
+                                    <label class="decision-choice choice-approve">
+                                        <input type="radio" name="approval-choice" value="approved">
+                                        <div class="choice-box">
+                                            <span class="choice-icon">✅</span>
+                                            <span class="choice-title">Approve Contract</span>
+                                            <small>Standard bilateral authorizations satisfied</small>
+                                        </div>
+                                    </label>
+
+                                    <label class="decision-choice choice-revision">
+                                        <input type="radio" name="approval-choice" value="revision_required" checked>
+                                        <div class="choice-box">
+                                            <span class="choice-icon">✍️</span>
+                                            <span class="choice-title">Require Revision</span>
+                                            <small>Issue redlines back to counterparty</small>
+                                        </div>
+                                    </label>
+
+                                    <label class="decision-choice choice-reject">
+                                        <input type="radio" name="approval-choice" value="rejected">
+                                        <div class="choice-box">
+                                            <span class="choice-icon">🚫</span>
+                                            <span class="choice-title">Reject Agreement</span>
+                                            <small>Critical commercial or policy violation</small>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="approval-notes">Counsel Comments & Execution Notes:</label>
+                                    <textarea id="approval-notes" rows="3" class="form-textarea" placeholder="Detail rationale or specific redline negotiation instructions for commercial team..."></textarea>
+                                </div>
+
+                                <div class="form-action-row">
+                                    <button type="submit" class="btn-primary" id="btn-submit-decision" disabled>
+                                        Record Legal Decision
+                                    </button>
+                                    <span class="decision-feedback" id="decision-feedback"></span>
+                                </div>
+                            </form>
+
+                            <!-- Past Decision History -->
+                            <div class="past-decisions-box">
+                                <h5>Decision Audit History</h5>
+                                <div class="decision-history-list" id="decision-history-list">
+                                    <div class="empty-tab-state">No prior decisions recorded for this contract.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Agent Telemetry Modal (Viewer for isolated agent inputs, outputs, and timings) -->
+    <div class="modal-overlay" id="telemetry-modal">
+        <div class="modal-dialog glass-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-agent-icon" id="modal-agent-icon">🤖</span>
+                    <div>
+                        <h3 class="modal-title" id="modal-agent-name">Agent Telemetry Inspector</h3>
+                        <span class="modal-subtitle" id="modal-agent-role">Agent Role</span>
+                    </div>
+                </div>
+                <div class="modal-header-actions">
+                    <span class="modal-time-badge" id="modal-exec-time">120 ms</span>
+                    <button class="btn-close-modal" id="btn-close-telemetry" aria-label="Close modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="telemetry-meta-strip">
+                    <div>Status: <span class="badge-status-completed" id="modal-status">completed</span></div>
+                    <div>Input Summary: <strong id="modal-input-summary">—</strong></div>
+                </div>
+
+                <div class="telemetry-payload-container">
+                    <div class="payload-header">
+                        <span>Agent Output Data (JSON)</span>
+                        <button class="btn-copy-code" id="btn-copy-telemetry">Copy JSON</button>
+                    </div>
+                    <pre class="telemetry-code-block"><code id="modal-json-content">Loading agent telemetry...</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-dialog modal-dialog-sm glass-card">
+            <div class="modal-header">
+                <h3 class="modal-title">ContractGuard AI Authentication</h3>
+                <button class="btn-close-modal" id="btn-close-auth" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-tabs">
+                    <button class="auth-tab-btn active" id="auth-tab-login">Sign In</button>
+                    <button class="auth-tab-btn" id="auth-tab-register">Register</button>
+                </div>
+
+                <!-- Sign In Form -->
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" class="form-input" required value="counsel@contractguard.ai">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" class="form-input" required value="CounselPass2026!">
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">Sign In</button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" class="form-input" required placeholder="counsel@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" class="form-input" required placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-role">Enterprise Role</label>
+                        <select id="reg-role" class="form-input">
+                            <option value="legal_counsel">Legal Counsel</option>
+                            <option value="admin">Administrator</option>
+                            <option value="compliance_officer">Compliance Officer</option>
+                            <option value="viewer">Viewer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">Create Account</button>
+                </form>
+
+                <div class="demo-logins-box">
+                    <span class="demo-tag">Quick Demo Credentials:</span>
+                    <div class="demo-btn-row">
+                        <button type="button" class="btn-demo" id="btn-quick-counsel">Legal Counsel (Default)</button>
+                        <button type="button" class="btn-demo" id="btn-quick-admin">Admin Account</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
